@@ -42,27 +42,28 @@ function Dashboard() {
   }, [users, search, sortOption])
 
   return (
-    <div className="min-h-screen px-6 py-8">
-      <h1 className="text-3xl font-bold text-center mb-6">
+    <div className="min-h-screen px-4 sm:px-6 py-6">
+      
+      {/* Title */}
+      <h1 className="text-2xl sm:text-3xl font-bold text-center mb-6">
         User Directory
       </h1>
 
-      <div className="flex flex-col md:flex-row gap-4 justify-center mb-6">
-
-        {/* Search */}
+      {/* Search + Sort */}
+      <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center mb-6">
+        
         <input
           type="text"
-          placeholder="Search by name or email..."
-          className="px-4 py-2 rounded-lg bg-gray-800 border border-gray-700 w-full max-w-md"
+          placeholder="Search..."
+          className="px-4 py-2 rounded-lg bg-gray-800 border border-gray-700 w-full sm:max-w-md"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        {/* Sort */}
         <select
           value={sortOption}
           onChange={(e) => setSortOption(e.target.value)}
-          className="px-4 py-2 rounded-lg bg-gray-800 border border-gray-700"
+          className="px-4 py-2 rounded-lg bg-gray-800 border border-gray-700 w-full sm:w-auto"
         >
           <option value="">Sort By</option>
           <option value="name-asc">Name (A → Z)</option>
@@ -72,8 +73,24 @@ function Dashboard() {
         </select>
       </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto">
+      {/* 📱 Mobile View (Cards) */}
+      <div className="grid gap-4 sm:hidden">
+        {processedUsers.map(user => (
+          <div
+            key={user.id}
+            onClick={() => navigate(`/user/${user.id}`)}
+            className="bg-gray-900 border border-gray-800 rounded-lg p-4 cursor-pointer hover:bg-gray-800"
+          >
+            <h2 className="text-lg font-semibold">{user.name}</h2>
+            <p className="text-gray-400">{user.email}</p>
+            <p className="text-gray-400">{user.phone}</p>
+            <p className="text-sm mt-2">{user.company.name}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* 💻 Desktop View (Table) */}
+      <div className="hidden sm:block overflow-x-auto">
         <table className="w-full border border-gray-800 rounded-lg">
           <thead className="bg-gray-900">
             <tr>
@@ -85,26 +102,18 @@ function Dashboard() {
           </thead>
 
           <tbody>
-            {processedUsers.length === 0 ? (
-              <tr>
-                <td colSpan="4" className="text-center p-4 text-gray-400">
-                  No users found
-                </td>
+            {processedUsers.map(user => (
+              <tr
+                key={user.id}
+                onClick={() => navigate(`/user/${user.id}`)}
+                className="border-t border-gray-800 hover:bg-gray-800 cursor-pointer"
+              >
+                <td className="p-3">{user.name}</td>
+                <td className="p-3 text-gray-400">{user.email}</td>
+                <td className="p-3 text-gray-400">{user.phone}</td>
+                <td className="p-3">{user.company.name}</td>
               </tr>
-            ) : (
-              processedUsers.map(user => (
-                <tr
-                  key={user.id}
-                  onClick={() => navigate(`/user/${user.id}`)}
-                  className="border-t border-gray-800 hover:bg-gray-800 cursor-pointer"
-                >
-                  <td className="p-3">{user.name}</td>
-                  <td className="p-3 text-gray-400">{user.email}</td>
-                  <td className="p-3 text-gray-400">{user.phone}</td>
-                  <td className="p-3">{user.company.name}</td>
-                </tr>
-              ))
-            )}
+            ))}
           </tbody>
         </table>
       </div>
